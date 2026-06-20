@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Свадьба · Алия & Арман</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* ── TOKENS ──────────────────────────────────────── */
+:root{
+  --cream:    #FAF7F2;
+  --rose:     #D4A5A5;
+  --rose-lt:  #F0DEDE;
+  --rose-dk:  #B07878;
+  --gold:     #C9A84C;
+  --gold-lt:  #E8D5A3;
+  --sage:     #7A9E87;
+  --sage-lt:  #C8DDD0;
+  --sage-dk:  #4F7A62;
+  --ink:      #2C2C2C;
+  --muted:    #8C8278;
+  --white:    #FFFFFF;
+  --radius:   12px;
+  --serif:    'Playfair Display', Georgia, serif;
+  --sans:     'Montserrat', sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--cream);color:var(--ink);overflow-x:hidden}
+
+/* ── TYPOGRAPHY ──────────────────────────────────── */
+.serif{font-family:var(--serif)}
+h1,h2,h3{font-family:var(--serif)}
+h2{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:500;color:var(--ink)}
+h3{font-size:1.15rem;font-weight:500}
+
+/* ── NAV ─────────────────────────────────────────── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 32px;
+  background:linear-gradient(to bottom,rgba(250,247,242,.95),rgba(250,247,242,0));
+  backdrop-filter:blur(4px);
+  transition:background .3s;
+}
+.nav-logo{font-family:var(--serif);font-size:1.1rem;color:var(--gold);letter-spacing:.1em;font-style:italic}
+.lang-sw{display:flex;gap:4px;align-items:center}
+.lb{background:none;border:1px solid transparent;border-radius:20px;padding:5px 11px;font-family:var(--sans);font-size:.7rem;font-weight:600;letter-spacing:.08em;color:var(--muted);cursor:pointer;transition:all .2s}
+.lb.active,.lb:hover{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.08)}
+
+/* ── HERO ────────────────────────────────────────── */
+#hero{
+  min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding-bottom:80px;text-align:center;position:relative;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background-image:linear-gradient(to bottom,rgba(44,44,44,.18) 0%,rgba(44,44,44,.52) 100%),var(--hero-img,url('https://picsum.photos/id/1051/1600/1000'));
+  background-size:cover;background-position:center;
+  transition:background-image .6s;
+}
+.hero-petal{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.petal{position:absolute;font-size:1.2rem;opacity:.55;animation:fall linear infinite}
+@keyframes fall{0%{transform:translateY(-60px) rotate(0deg);opacity:.6}100%{transform:translateY(110vh) rotate(360deg);opacity:0}}
+.hero-content{position:relative;z-index:2}
+.hero-eyebrow{font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.75);margin-bottom:20px;font-weight:500}
+.hero-names{font-family:var(--serif);font-size:clamp(3rem,9vw,6.5rem);font-weight:400;color:#fff;line-height:1.05;margin-bottom:16px;text-shadow:0 2px 24px rgba(0,0,0,.25)}
+.hero-amp{font-style:italic;color:var(--gold-lt);font-size:.7em}
+.hero-date{font-size:.85rem;letter-spacing:.2em;color:rgba(255,255,255,.8);margin-bottom:36px;font-weight:400}
+.hero-scroll{display:inline-flex;flex-direction:column;align-items:center;gap:8px;color:rgba(255,255,255,.6);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.hero-scroll svg{animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+
+/* ── SECTIONS ────────────────────────────────────── */
+section:not(#hero){padding:96px 24px}
+.sec-inner{max-width:960px;margin:0 auto}
+.sec-label{display:inline-block;font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--sage);font-weight:600;margin-bottom:12px}
+.divider{width:48px;height:2px;background:linear-gradient(90deg,var(--gold),var(--rose));border-radius:2px;margin:18px auto 36px}
+.divider.left{margin-left:0}
+.centered{text-align:center}
+
+/* ── FADE REVEAL ─────────────────────────────────── */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}
+.rv.in{opacity:1;transform:none}
+
+/* ── STORY ───────────────────────────────────────── */
+#story{background:var(--white)}
+.story-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+@media(max-width:680px){.story-grid{grid-template-columns:1fr;gap:36px}}
+.story-img{aspect-ratio:3/4;border-radius:var(--radius);overflow:hidden;position:relative}
+.story-img img{width:100%;height:100%;object-fit:cover}
+.story-img::after{content:'';position:absolute;inset:0;border-radius:var(--radius);box-shadow:inset 0 0 0 1px rgba(201,168,76,.2)}
+.story-text p{font-size:.95rem;line-height:1.85;color:var(--muted);margin-bottom:18px;font-weight:300}
+.story-quote{font-family:var(--serif);font-size:1.35rem;font-style:italic;color:var(--rose-dk);line-height:1.5;border-left:3px solid var(--gold-lt);padding-left:20px;margin:24px 0}
+
+/* ── TIMELINE ────────────────────────────────────── */
+#timeline{background:var(--cream)}
+.tl-wrap{position:relative;max-width:560px;margin:0 auto}
+.tl-line{position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,var(--gold-lt) 10%,var(--gold-lt) 90%,transparent);transform:translateX(-50%)}
+@media(max-width:540px){.tl-line{left:18px}}
+.tl-item{display:grid;grid-template-columns:1fr 40px 1fr;gap:0 16px;margin-bottom:44px;align-items:start}
+@media(max-width:540px){.tl-item{grid-template-columns:36px 1fr;gap:0 14px}}
+.tl-dot{width:40px;height:40px;border-radius:50%;background:var(--white);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:1.1rem;z-index:1;flex-shrink:0;box-shadow:0 0 0 4px var(--gold-lt)}
+.tl-left{text-align:right;padding-right:8px}
+.tl-right{padding-left:8px}
+@media(max-width:540px){.tl-left{display:none}}
+.tl-time{font-size:.72rem;letter-spacing:.12em;color:var(--sage);font-weight:600;text-transform:uppercase;margin-bottom:2px}
+.tl-title{font-family:var(--serif);font-size:1rem;color:var(--ink);font-weight:500;margin-bottom:2px}
+.tl-desc{font-size:.8rem;color:var(--muted);line-height:1.6;font-weight:300}
+
+/* ── GALLERY ─────────────────────────────────────── */
+#gallery{background:var(--white)}
+.gal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:600px){.gal-grid{grid-template-columns:repeat(2,1fr)}}
+.gal-item{aspect-ratio:3/4;border-radius:8px;overflow:hidden;position:relative;cursor:pointer}
+.gal-item:first-child{grid-row:span 2;aspect-ratio:unset}
+.gal-item img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.gal-item:hover img{transform:scale(1.04)}
+.gal-item::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(44,44,44,.18),transparent 50%);border-radius:8px;opacity:0;transition:opacity .3s}
+.gal-item:hover::after{opacity:1}
+
+/* ── RSVP ────────────────────────────────────────── */
+#rsvp{background:linear-gradient(135deg,var(--sage-lt) 0%,var(--rose-lt) 100%)}
+.rsvp-card{background:var(--white);border-radius:20px;padding:48px 40px;max-width:520px;margin:0 auto;box-shadow:0 20px 60px rgba(44,44,44,.08)}
+@media(max-width:560px){.rsvp-card{padding:32px 20px}}
+.fi{margin-bottom:18px}
+.fi label{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--sage-dk);font-weight:600;margin-bottom:7px}
+.fi input,.fi select,.fi textarea{
+  width:100%;border:1.5px solid var(--rose-lt);border-radius:8px;
+  padding:12px 15px;font-family:var(--sans);font-size:.88rem;color:var(--ink);
+  background:var(--cream);outline:none;transition:border .2s,box-shadow .2s;
+}
+.fi input:focus,.fi select:focus,.fi textarea:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(212,165,165,.18)}
+.fi textarea{resize:vertical;min-height:100px}
+.btn-submit{
+  width:100%;padding:15px;border:none;border-radius:10px;
+  background:linear-gradient(135deg,var(--rose-dk),var(--gold));
+  color:#fff;font-family:var(--sans);font-size:.88rem;font-weight:600;
+  letter-spacing:.08em;cursor:pointer;transition:opacity .2s,transform .15s;
+  margin-top:6px;
+}
+.btn-submit:hover{opacity:.88;transform:translateY(-1px)}
+.btn-submit:active{transform:translateY(0)}
+
+/* ── TOAST ───────────────────────────────────────── */
+.toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--ink);color:#fff;border-radius:40px;padding:14px 28px;
+  font-size:.85rem;font-weight:500;z-index:999;opacity:0;
+  transition:all .4s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;
+  box-shadow:0 8px 32px rgba(44,44,44,.25);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── FOOTER ──────────────────────────────────────── */
+footer{background:var(--ink);color:rgba(255,255,255,.55);text-align:center;padding:56px 24px;font-size:.8rem;line-height:2}
+footer .f-names{font-family:var(--serif);font-size:1.6rem;font-style:italic;color:rgba(255,255,255,.85);margin-bottom:8px}
+footer .f-hearts{color:var(--rose);letter-spacing:.3em;font-size:1rem;margin-bottom:16px}
+
+/* ── ADMIN BAR ───────────────────────────────────── */
+#admin-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(44,44,44,.97);backdrop-filter:blur(8px);padding:12px 24px;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid rgba(255,255,255,.1)}
+#admin-bar.on{display:flex}
+.abtn{border:none;border-radius:6px;padding:9px 18px;font-family:var(--sans);font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s}
+.abtn-save{background:var(--sage);color:#fff}
+.abtn-save:hover{background:var(--sage-dk)}
+.abtn-exp{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.abtn-exp:hover{background:rgba(255,255,255,.2)}
+.abtn-imp{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.abtn-imp:hover{background:rgba(255,255,255,.2)}
+.abtn-exit{background:#c0392b22;color:#e74c3c;border:1px solid #e74c3c44}
+.admin-lbl{color:rgba(255,255,255,.4);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;margin-right:auto}
+
+/* ── ADMIN EDITABLE FIELDS ───────────────────────── */
+body.admin-mode [data-field]{cursor:pointer;border-bottom:1px dashed var(--gold);transition:background .2s;border-radius:3px;padding:1px 3px;min-width:40px;display:inline-block}
+body.admin-mode [data-field]:hover{background:rgba(201,168,76,.1)}
+body.admin-mode [data-field]:focus{outline:2px solid var(--gold);background:rgba(201,168,76,.08)}
+body.admin-mode [data-img]{cursor:pointer;position:relative}
+body.admin-mode [data-img]::before{content:'📷 Нажмите для смены фото';position:absolute;inset:0;background:rgba(44,44,44,.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-family:var(--sans);z-index:5;border-radius:inherit;opacity:0;transition:opacity .3s}
+body.admin-mode [data-img]:hover::before{opacity:1}
+#imp-file{display:none}
+
+/* ── RESPONSIVE NAV ──────────────────────────────── */
+@media(max-width:420px){nav{padding:14px 16px}.nav-logo{font-size:.9rem}.lb{padding:4px 8px;font-size:.65rem}}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ─────────────────────────────────────────── -->
+<nav>
+  <div class="nav-logo serif" id="nav-logo">A & A</div>
+  <div class="lang-sw">
+    <button class="lb active" onclick="setLang('ru')">RU</button>
+    <button class="lb" onclick="setLang('kz')">KZ</button>
+    <button class="lb" onclick="setLang('en')">EN</button>
+  </div>
+</nav>
+
+<!-- ── HERO ────────────────────────────────────────── -->
+<section id="hero">
+  <div class="hero-bg" id="hero-bg" data-img="mainPhoto"></div>
+  <div class="hero-petal" id="petals"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow" data-i18n="hero_eyebrow" data-field="hero_eyebrow">Вы приглашены на свадьбу</div>
+    <h1 class="hero-names">
+      <span data-field="bride" contenteditable="false">Алия</span>
+      <span class="hero-amp"> &amp; </span>
+      <span data-field="groom" contenteditable="false">Арман</span>
+    </h1>
+    <div class="hero-date" data-field="date" contenteditable="false">14 · 06 · 2026</div>
+    <div class="hero-scroll" onclick="document.getElementById('story').scrollIntoView({behavior:'smooth'})">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ── STORY ────────────────────────────────────────── -->
+<section id="story">
+  <div class="sec-inner story-grid rv">
+    <div class="story-img" data-img="storyPhoto">
+      <img id="img-story" src="https://picsum.photos/id/1001/600/800" alt="Наша история"/>
+    </div>
+    <div class="story-text">
+      <span class="sec-label" data-i18n="story_label">Наша история</span>
+      <h2 data-i18n="story_title">Как мы<br/>познакомились</h2>
+      <div class="divider left"></div>
+      <blockquote class="story-quote" data-i18n="story_quote" data-field="story_quote">"Иногда любовь — это просто правильный человек в правильный момент"</blockquote>
+      <p data-i18n="story_p1" data-field="story_p1">Всё началось осенью 2020 года, когда Арман предложил Алие помочь с проектом. Один разговор затянулся до рассвета — и с тех пор они не расставались.</p>
+      <p data-i18n="story_p2" data-field="story_p2">За четыре года вместе они объездили горы Алматы, встретили закаты у Байконура и поняли: дом — это друг рядом, а не место на карте.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── TIMELINE ─────────────────────────────────────── -->
+<section id="timeline">
+  <div class="sec-inner rv">
+    <div class="centered">
+      <span class="sec-label" data-i18n="tl_label">Расписание дня</span>
+      <h2 data-i18n="tl_title">Как пройдёт<br/>наш день</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="tl-wrap">
+      <div class="tl-line"></div>
+      <div class="tl-item rv" id="tl-0">
+        <div class="tl-left"><div class="tl-time" data-i18n="tl0_time">12:00</div></div>
+        <div class="tl-dot">🌸</div>
+        <div class="tl-right"><div class="tl-title" data-i18n="tl0_title">Сбор гостей</div><div class="tl-desc" data-i18n="tl0_desc">Приветственный коктейль, живая музыка, фотозона</div></div>
+      </div>
+      <div class="tl-item rv" id="tl-1">
+        <div class="tl-left"><div class="tl-time" data-i18n="tl1_time">13:00</div></div>
+        <div class="tl-dot">💍</div>
+        <div class="tl-right"><div class="tl-title" data-i18n="tl1_title">Церемония</div><div class="tl-desc" data-i18n="tl1_desc">Торжественный обряд в зале "Аль-Фараби"</div></div>
+      </div>
+      <div class="tl-item rv" id="tl-2">
+        <div class="tl-left"><div class="tl-time" data-i18n="tl2_time">14:30</div></div>
+        <div class="tl-dot">📸</div>
+        <div class="tl-right"><div class="tl-title" data-i18n="tl2_title">Фотосессия</div><div class="tl-desc" data-i18n="tl2_desc">В саду отеля, групповые фото</div></div>
+      </div>
+      <div class="tl-item rv" id="tl-3">
+        <div class="tl-left"><div class="tl-time" data-i18n="tl3_time">16:00</div></div>
+        <div class="tl-dot">🥂</div>
+        <div class="tl-right"><div class="tl-title" data-i18n="tl3_title">Банкет</div><div class="tl-desc" data-i18n="tl3_desc">Торжественный ужин, тосты, танцы</div></div>
+      </div>
+      <div class="tl-item rv" id="tl-4">
+        <div class="tl-left"><div class="tl-time" data-i18n="tl4_time">20:00</div></div>
+        <div class="tl-dot">🎂</div>
+        <div class="tl-right"><div class="tl-title" data-i18n="tl4_title">Торт и первый танец</div><div class="tl-desc" data-i18n="tl4_desc">Разрезание торта и вальс молодожёнов</div></div>
+      </div>
+      <div class="tl-item rv" id="tl-5">
+        <div class="tl-left"><div class="tl-time" data-i18n="tl5_time">21:00</div></div>
+        <div class="tl-dot">🎶</div>
+        <div class="tl-right"><div class="tl-title" data-i18n="tl5_title">Вечеринка</div><div class="tl-desc" data-i18n="tl5_desc">Живой DJ, танцы до полуночи</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── GALLERY ───────────────────────────────────────── -->
+<section id="gallery">
+  <div class="sec-inner rv">
+    <div class="centered" style="margin-bottom:40px">
+      <span class="sec-label" data-i18n="gal_label">Галерея</span>
+      <h2 data-i18n="gal_title">Наши<br/>фотографии</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="gal-grid" id="gal-grid">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ── RSVP ─────────────────────────────────────────── -->
+<section id="rsvp">
+  <div class="sec-inner rv">
+    <div class="centered" style="margin-bottom:44px">
+      <span class="sec-label" data-i18n="rsvp_label">RSVP</span>
+      <h2 data-i18n="rsvp_title">Подтвердите<br/>ваше присутствие</h2>
+      <div class="divider"></div>
+      <p style="color:var(--muted);font-size:.88rem;max-width:380px;margin:0 auto;font-weight:300" data-i18n="rsvp_sub">Пожалуйста, заполните форму до 1 июня 2026</p>
+    </div>
+    <div class="rsvp-card">
+      <div class="fi">
+        <label data-i18n="f_name">Ваше имя</label>
+        <input type="text" id="f-name" data-i18n-ph="f_name_ph" placeholder="Алия Сейткали"/>
+      </div>
+      <div class="fi">
+        <label data-i18n="f_phone">Телефон</label>
+        <input type="tel" id="f-phone" placeholder="+7 (777) 000-00-00"/>
+      </div>
+      <div class="fi">
+        <label data-i18n="f_guests">Количество гостей</label>
+        <select id="f-guests">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+      </div>
+      <div class="fi">
+        <label data-i18n="f_wish">Пожелание молодожёнам</label>
+        <textarea id="f-wish" data-i18n-ph="f_wish_ph" placeholder="Напишите тёплые слова..."></textarea>
+      </div>
+      <button class="btn-submit" onclick="submitRSVP()" data-i18n="f_btn">Подтвердить присутствие 💌</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ────────────────────────────────────────── -->
+<footer>
+  <div class="f-names serif" id="footer-names">Алия & Арман</div>
+  <div class="f-hearts">♡ ♡ ♡</div>
+  <div data-i18n="footer_date" data-field="footer_date">14 июня 2026 · Алматы</div>
+  <div style="margin-top:20px;font-size:.72rem;opacity:.35" data-i18n="footer_made">Сделано с любовью ♡</div>
+</footer>
+
+<!-- ── ADMIN BAR ──────────────────────────────────────── -->
+<div id="admin-bar">
+  <span class="admin-lbl">⚙ Режим редактирования</span>
+  <button class="abtn abtn-save" onclick="saveConfig()">💾 Сохранить</button>
+  <button class="abtn abtn-exp" onclick="exportConfig()">⬇ Экспорт</button>
+  <button class="abtn abtn-imp" onclick="document.getElementById('imp-file').click()">⬆ Импорт</button>
+  <button class="abtn abtn-exit" onclick="exitAdmin()">✕ Выйти</button>
+  <input type="file" id="imp-file" accept=".json" onchange="importConfig(event)"/>
+</div>
+
+<!-- ── TOAST ─────────────────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── SUPABASE ────────────────────────────────────────────
+const supabaseUrl  = 'https://yrzyskhbgwbamjlsbhos.supabase.co';   // ← вставьте позже
+const supabaseKey  = 'sb_publishable_1Z0fxGFFtjVD3MkOtVeI6g_Oo4n-9KM'; // ← вставьте позже
+let sbClient = null;
+try {
+  if (supabaseUrl !== '') {
+    sbClient = window.supabase.createClient(supabaseUrl, supabaseKey);
+  }
+} catch(e) {}
+
+// ── TRANSLATIONS ────────────────────────────────────────
+const I18N = {
+  ru:{
+    hero_eyebrow:"Вы приглашены на свадьбу",
+    story_label:"Наша история", story_title:"Как мы\nпознакомились",
+    story_quote:'"Иногда любовь — это просто правильный человек в правильный момент"',
+    story_p1:"Всё началось осенью 2020 года, когда Арман предложил Алие помочь с проектом. Один разговор затянулся до рассвета — и с тех пор они не расставались.",
+    story_p2:"За четыре года вместе они объездили горы Алматы, встретили закаты у Байконура и поняли: дом — это друг рядом, а не место на карте.",
+    tl_label:"Расписание дня", tl_title:"Как пройдёт\nнаш день",
+    tl0_time:"12:00",tl0_title:"Сбор гостей",tl0_desc:"Приветственный коктейль, живая музыка, фотозона",
+    tl1_time:"13:00",tl1_title:"Церемония",tl1_desc:'Торжественный обряд в зале "Аль-Фараби"',
+    tl2_time:"14:30",tl2_title:"Фотосессия",tl2_desc:"В саду отеля, групповые фото",
+    tl3_time:"16:00",tl3_title:"Банкет",tl3_desc:"Торжественный ужин, тосты, танцы",
+    tl4_time:"20:00",tl4_title:"Торт и первый танец",tl4_desc:"Разрезание торта и вальс молодожёнов",
+    tl5_time:"21:00",tl5_title:"Вечеринка",tl5_desc:"Живой DJ, танцы до полуночи",
+    gal_label:"Галерея", gal_title:"Наши\nфотографии",
+    rsvp_label:"RSVP", rsvp_title:"Подтвердите\nваше присутствие",
+    rsvp_sub:"Пожалуйста, заполните форму до 1 июня 2026",
+    f_name:"Ваше имя", f_name_ph:"Алия Сейткали",
+    f_phone:"Телефон", f_guests:"Количество гостей",
+    f_wish:"Пожелание молодожёнам", f_wish_ph:"Напишите тёплые слова...",
+    f_btn:"Подтвердить присутствие 💌",
+    toast_ok:"✨ Заявка отправлена! До встречи на свадьбе",
+    toast_err:"Ошибка отправки. Попробуйте позже.",
+    footer_date:"14 июня 2026 · Алматы",
+    footer_made:"Сделано с любовью ♡",
+  },
+  kz:{
+    hero_eyebrow:"Тойға шақырылдыңыз",
+    story_label:"Біздің тарихымыз", story_title:"Қалай\nтанысқанымыз",
+    story_quote:'"Кейде сүйіспеншілік — бұл дұрыс сәтте кездескен дұрыс адам"',
+    story_p1:"Бәрі 2020 жылдың күзінде басталды, Арман Алияға жобамен көмектесуді ұсынған кезде. Бір сөйлесу таңға дейін созылды — содан бері олар ажырасқан жоқ.",
+    story_p2:"Төрт жыл бойы олар Алматы тауларын аралап, Байқоңыр маңында күн батқанын тамашалап, түсінді: үй — картадағы орын емес, жаныңдағы дос.",
+    tl_label:"Күн кестесі", tl_title:"Күніміз\nқалай өтеді",
+    tl0_time:"12:00",tl0_title:"Қонақтарды қарсы алу",tl0_desc:"Қош келдіңіз коктейлі, тірі музыка, фотозона",
+    tl1_time:"13:00",tl1_title:"Салтанатты рәсім",tl1_desc:'"Әл-Фараби" залында салтанатты рәсім',
+    tl2_time:"14:30",tl2_title:"Фотосессия",tl2_desc:"Қонақүй бағында, топтық суреттер",
+    tl3_time:"16:00",tl3_title:"Банкет",tl3_desc:"Салтанатты кеш, тост, би",
+    tl4_time:"20:00",tl4_title:"Торт және бірінші би",tl4_desc:"Торт кесу және жас жұбайлардың вальсы",
+    tl5_time:"21:00",tl5_title:"Кеш",tl5_desc:"Тірі DJ, түн ортасына дейін би",
+    gal_label:"Галерея", gal_title:"Біздің\nсуреттеріміз",
+    rsvp_label:"RSVP", rsvp_title:"Қатысуыңызды\nрастаңыз",
+    rsvp_sub:"2026 жылдың 1 маусымына дейін нысанды толтырыңыз",
+    f_name:"Сіздің атыңыз", f_name_ph:"Алия Сейткали",
+    f_phone:"Телефон", f_guests:"Қонақтар саны",
+    f_wish:"Жас жұбайларға тілек", f_wish_ph:"Жылы сөздер жазыңыз...",
+    f_btn:"Қатысуды растау 💌",
+    toast_ok:"✨ Өтініш жіберілді! Тойда кездесейік",
+    toast_err:"Жіберу қатесі. Кейінірек көріңіз.",
+    footer_date:"2026 жылдың 14 маусымы · Алматы",
+    footer_made:"Сүйіспеншілікпен жасалған ♡",
+  },
+  en:{
+    hero_eyebrow:"You are invited to the wedding",
+    story_label:"Our story", story_title:"How we\nmet",
+    story_quote:'"Sometimes love is simply the right person at the right moment"',
+    story_p1:"It all began in the autumn of 2020, when Arman offered to help Aliya with a project. One conversation stretched till dawn — and they've been inseparable ever since.",
+    story_p2:"Over four years together they've explored the mountains of Almaty, watched sunsets near Baikonur, and realized: home is the person beside you, not a place on a map.",
+    tl_label:"Day schedule", tl_title:"How our\nday will unfold",
+    tl0_time:"12:00",tl0_title:"Guest arrival",tl0_desc:"Welcome cocktails, live music, photo zone",
+    tl1_time:"13:00",tl1_title:"Ceremony",tl1_desc:'Formal ceremony at "Al-Farabi" hall',
+    tl2_time:"14:30",tl2_title:"Photo session",tl2_desc:"In the hotel garden, group photos",
+    tl3_time:"16:00",tl3_title:"Banquet",tl3_desc:"Gala dinner, toasts, dancing",
+    tl4_time:"20:00",tl4_title:"Cake & first dance",tl4_desc:"Cake cutting and newlyweds' waltz",
+    tl5_time:"21:00",tl5_title:"Party",tl5_desc:"Live DJ, dancing till midnight",
+    gal_label:"Gallery", gal_title:"Our\nphotos",
+    rsvp_label:"RSVP", rsvp_title:"Confirm\nyour attendance",
+    rsvp_sub:"Please fill in the form by June 1, 2026",
+    f_name:"Your name", f_name_ph:"Jane Smith",
+    f_phone:"Phone", f_guests:"Number of guests",
+    f_wish:"A wish for the newlyweds", f_wish_ph:"Write some warm words...",
+    f_btn:"Confirm attendance 💌",
+    toast_ok:"✨ Your RSVP is sent! See you at the wedding",
+    toast_err:"Submission error. Please try again later.",
+    footer_date:"June 14, 2026 · Almaty",
+    footer_made:"Made with love ♡",
+  }
+};
+
+// ── CONFIG ──────────────────────────────────────────────
+const DEFAULT_CONFIG = {
+  bride:"Алия", groom:"Арман", date:"14 · 06 · 2026",
+  hero_eyebrow:"Вы приглашены на свадьбу",
+  story_quote:'"Иногда любовь — это просто правильный человек в правильный момент"',
+  story_p1:"Всё началось осенью 2020 года, когда Арман предложил Алие помочь с проектом. Один разговор затянулся до рассвета — и с тех пор они не расставались.",
+  story_p2:"За четыре года вместе они объездили горы Алматы, встретили закаты у Байконура и поняли: дом — это друг рядом, а не место на карте.",
+  footer_date:"14 июня 2026 · Алматы",
+  mainPhoto:"https://picsum.photos/id/1051/1600/1000",
+  storyPhoto:"https://picsum.photos/id/1001/600/800",
+  gallery:[
+    "https://picsum.photos/id/1016/800/1067",
+    "https://picsum.photos/id/1024/800/600",
+    "https://picsum.photos/id/1027/800/600",
+    "https://picsum.photos/id/1033/800/1067",
+    "https://picsum.photos/id/1036/800/600",
+    "https://picsum.photos/id/1039/800/600",
+  ]
+};
+
+let config = JSON.parse(localStorage.getItem('wedding_cfg') || 'null') || JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+let lang = 'ru';
+let adminMode = false;
+
+// ── BOOT ────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  applyConfig();
+  renderGallery();
+  setupReveal();
+  spawnPetals();
+  checkAdmin();
+  setLang('ru');
+  window.addEventListener('hashchange', checkAdmin);
+});
+
+// ── APPLY CONFIG ────────────────────────────────────────
+function applyConfig() {
+  // Hero bg
+  const heroBg = document.getElementById('hero-bg');
+  heroBg.style.backgroundImage = `linear-gradient(to bottom,rgba(44,44,44,.18),rgba(44,44,44,.52)),url('${config.mainPhoto}')`;
+
+  // Text fields
+  const fieldEls = document.querySelectorAll('[data-field]');
+  fieldEls.forEach(el => {
+    const k = el.getAttribute('data-field');
+    if (config[k] !== undefined) el.textContent = config[k];
+  });
+
+  // Story image
+  const si = document.getElementById('img-story');
+  if (si) si.src = config.storyPhoto;
+
+  // Footer names
+  const fn = document.getElementById('footer-names');
+  if (fn) fn.textContent = `${config.bride} & ${config.groom}`;
+
+  // Nav logo
+  const nl = document.getElementById('nav-logo');
+  if (nl) nl.textContent = `${config.bride[0]} & ${config.groom[0]}`;
+}
+
+// ── GALLERY ─────────────────────────────────────────────
+function renderGallery() {
+  const grid = document.getElementById('gal-grid');
+  grid.innerHTML = config.gallery.map((url, i) => `
+    <div class="gal-item" data-img="gallery.${i}">
+      <img src="${url}" alt="Photo ${i+1}" loading="lazy" onerror="this.src='https://picsum.photos/id/${1010+i}/800/600'"/>
+    </div>
+  `).join('');
+  // bind admin clicks
+  if (adminMode) bindImgClicks();
+}
+
+// ── LANGUAGE ────────────────────────────────────────────
+function setLang(l) {
+  lang = l;
+  const t = I18N[l];
+  document.querySelectorAll('.lb').forEach(b => {
+    b.classList.toggle('active', b.textContent.trim() === l.toUpperCase());
+  });
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (t[k] !== undefined) el.innerHTML = t[k].replace(/\n/g,'<br>');
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const k = el.getAttribute('data-i18n-ph');
+    if (t[k]) el.placeholder = t[k];
+  });
+  // don't overwrite admin-edited config fields in admin mode
+  if (!adminMode) applyConfig();
+}
+
+// ── RSVP ────────────────────────────────────────────────
+async function submitRSVP() {
+  const name   = document.getElementById('f-name').value.trim();
+  const phone  = document.getElementById('f-phone').value.trim();
+  const guests = document.getElementById('f-guests').value;
+  const wish   = document.getElementById('f-wish').value.trim();
+  const t = I18N[lang];
+
+  if (!name || !phone) { showToast('⚠️ Заполните имя и телефон'); return; }
+
+  const btn = document.querySelector('.btn-submit');
+  btn.textContent = '⏳ Отправка...';
+  btn.disabled = true;
+
+  try {
+    if (sbClient) {
+      const { error } = await sbClient.from('guests').insert([{ name, phone, guests: parseInt(guests), wish, created_at: new Date().toISOString() }]);
+      if (error) throw error;
+    }
+    showToast(t.toast_ok);
+    document.getElementById('f-name').value = '';
+    document.getElementById('f-phone').value = '';
+    document.getElementById('f-wish').value = '';
+    document.getElementById('f-guests').value = '1';
+  } catch(e) {
+    console.error(e);
+    // If supabase not configured, still show success for demo
+    showToast(sbClient ? t.toast_err : t.toast_ok);
+  }
+
+  btn.textContent = I18N[lang].f_btn;
+  btn.disabled = false;
+}
+
+// ── TOAST ────────────────────────────────────────────────
+function showToast(msg, ms = 3500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), ms);
+}
+
+// ── ADMIN ────────────────────────────────────────────────
+function checkAdmin() {
+  if (window.location.hash === '#admin') {
+    enableAdmin();
+  } else if (adminMode) {
+    exitAdmin();
+  }
+}
+
+function enableAdmin() {
+  adminMode = true;
+  document.body.classList.add('admin-mode');
+  document.getElementById('admin-bar').classList.add('on');
+
+  // Make text fields editable
+  document.querySelectorAll('[data-field]').forEach(el => {
+    el.contentEditable = 'true';
+    el.addEventListener('input', () => {
+      const k = el.getAttribute('data-field');
+      config[k] = el.textContent;
+      if (k === 'bride' || k === 'groom') {
+        document.getElementById('footer-names').textContent = `${config.bride} & ${config.groom}`;
+        document.getElementById('nav-logo').textContent = `${config.bride[0]} & ${config.groom[0]}`;
+      }
+    });
+  });
+
+  // Make images clickable
+  bindImgClicks();
+  showToast('⚙️ Режим редактирования включён', 2500);
+}
+
+function bindImgClicks() {
+  document.querySelectorAll('[data-img]').forEach(el => {
+    el.onclick = () => promptImgUrl(el.getAttribute('data-img'), el);
+  });
+}
+
+function promptImgUrl(key, el) {
+  const cur = key.startsWith('gallery.') ? config.gallery[parseInt(key.split('.')[1])] : config[key];
+  const url = window.prompt('Введите URL нового фото:', cur);
+  if (!url || !url.startsWith('http')) return;
+  if (key.startsWith('gallery.')) {
+    const idx = parseInt(key.split('.')[1]);
+    config.gallery[idx] = url;
+    renderGallery();
+  } else {
+    config[key] = url;
+    applyConfig();
+  }
+}
+
+function exitAdmin() {
+  adminMode = false;
+  document.body.classList.remove('admin-mode');
+  document.getElementById('admin-bar').classList.remove('on');
+  document.querySelectorAll('[data-field]').forEach(el => el.contentEditable = 'false');
+  document.querySelectorAll('[data-img]').forEach(el => el.onclick = null);
+  history.replaceState(null,'',window.location.pathname);
+}
+
+function saveConfig() {
+  localStorage.setItem('wedding_cfg', JSON.stringify(config));
+  showToast('💾 Настройки сохранены!');
+}
+
+function exportConfig() {
+  const blob = new Blob([JSON.stringify(config, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'wedding-config.json';
+  a.click();
+  showToast('⬇️ Конфигурация скачана');
+}
+
+function importConfig(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      config = JSON.parse(ev.target.result);
+      applyConfig();
+      renderGallery();
+      showToast('⬆️ Конфигурация загружена!');
+    } catch { showToast('Ошибка чтения файла'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ── SCROLL REVEAL ────────────────────────────────────────
+function setupReveal() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.rv').forEach(el => obs.observe(el));
+}
+
+// ── PETALS ───────────────────────────────────────────────
+function spawnPetals() {
+  const container = document.getElementById('petals');
+  const symbols = ['🌸','🌼','✿','❀','🌷'];
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    p.style.cssText = `left:${Math.random()*100}%;font-size:${.7+Math.random()*.8}rem;animation-duration:${6+Math.random()*8}s;animation-delay:${Math.random()*8}s`;
+    container.appendChild(p);
+  }
+}
+</script>
+</body>
+</html>
